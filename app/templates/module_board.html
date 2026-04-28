@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pulling Module</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f4f4f4; }
+        h1 { margin-bottom: 10px; }
+        .section { margin-top: 30px; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { padding: 8px; border: 1px solid #ddd; text-align: left; }
+        th { background: #333; color: white; }
+    </style>
+</head>
+<body>
+
+<h1>Pulling Module {{ module_id }}</h1>
+
+<div class="section">
+    <h2>Unassigned</h2>
+    <table>
+        <tr><th>JobID</th><th>Division</th><th>Task</th><th>Qty</th><th>Action</th></tr>
+        {% for job in unassigned %}
+        <tr>
+            <td>{{ job.JobID }}</td>
+            <td>{{ job.Division }}</td>
+            <td>{{ job.Task }}</td>
+            <td>{{ job.Quantity }}</td>
+            <td>
+                <form method="post" action="/pulling/job/{{ job.JobKey }}/start">
+                    <input type="hidden" name="module_id" value="{{ module_id }}">
+                    <button type="submit">Start</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="section">
+    <h2>In Progress</h2>
+    <table>
+        <tr><th>JobID</th><th>Division</th><th>Task</th><th>Qty</th><th>Action</th></tr>
+        {% for job in in_progress %}
+        <tr>
+            <td>{{ job.JobID }}</td>
+            <td>{{ job.Division }}</td>
+            <td>{{ job.Task }}</td>
+            <td>{{ job.Quantity }}</td>
+            <td>
+                <form method="post" action="/pulling/job/{{ job.JobKey }}/pause">
+                    <input type="hidden" name="module_id" value="{{ module_id }}">
+                    <button type="submit">Pause</button>
+                </form>
+                <form method="post" action="/pulling/job/{{ job.JobKey }}/complete">
+                    <input type="hidden" name="module_id" value="{{ module_id }}">
+                    <button type="submit">Complete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="section">
+    <h2>Paused</h2>
+    <table>
+        <tr><th>JobID</th><th>Division</th><th>Task</th><th>Qty</th><th>Action</th></tr>
+        {% for job in paused %}
+        <tr>
+            <td>{{ job.JobID }}</td>
+            <td>{{ job.Division }}</td>
+            <td>{{ job.Task }}</td>
+            <td>{{ job.Quantity }}</td>
+            <td>
+                <form method="post" action="/pulling/job/{{ job.JobKey }}/restart">
+                    <input type="hidden" name="module_id" value="{{ module_id }}">
+                    <button type="submit">Restart</button>
+                </form>
+                <form method="post" action="/pulling/job/{{ job.JobKey }}/complete">
+                    <input type="hidden" name="module_id" value="{{ module_id }}">
+                    <button type="submit">Complete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="section">
+    <h2>Completed</h2>
+    <table>
+        <tr><th>JobID</th><th>Division</th><th>Task</th><th>Qty</th></tr>
+        {% for job in completed %}
+        <tr>
+            <td>{{ job.JobID }}</td>
+            <td>{{ job.Division }}</td>
+            <td>{{ job.Task }}</td>
+            <td>{{ job.Quantity }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+</body>
+</html>

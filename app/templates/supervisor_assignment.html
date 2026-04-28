@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pulling Supervisor Assignment</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f4f4f4; }
+        h1 { margin-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { padding: 8px; border: 1px solid #ddd; text-align: left; }
+        th { background: #333; color: white; }
+        form { display: inline; }
+    </style>
+</head>
+<body>
+
+<h1>Pulling Supervisor Assignment</h1>
+
+<form method="post" action="/pulling/supervisor/batch-assign">
+    <div>
+        <label>
+            Supervisor
+            <select name="supervisor">
+                <option>Select Supervisor</option>
+                <option>Supervisor 1</option>
+                <option>Supervisor 2</option>
+                <option>Supervisor 3</option>
+            </select>
+        </label>
+
+        <label>
+            Module
+            <select name="module_id">
+                <option>Select Module</option>
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+            </select>
+        </label>
+
+        <button type="submit">Assign Selected</button>
+    </div>
+
+<table>
+    <tr>
+        <th>Select</th>
+        <th>JobID</th>
+        <th>Division</th>
+        <th>Task</th>
+        <th>Quantity</th>
+    </tr>
+    {% for job in jobs %}
+    <tr>
+        <td>
+            <input type="checkbox" name="selected_jobs" value="{{ job.JobKey }}">
+        </td>
+        <td>{{ job.JobID }}</td>
+        <td>{{ job.Division }}</td>
+        <td>{{ job.Task }}</td>
+        <td>{{ job.Quantity }}</td>
+    </tr>
+    {% endfor %}
+</table>
+</form>
+
+</body>
+</html>
