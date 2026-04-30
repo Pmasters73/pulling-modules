@@ -3,31 +3,100 @@
 <head>
     <title>Pulling Module</title>
     <style>
-        body { font-family: Arial; margin: 20px; background: #f4f4f4; }
-        h1 { margin-bottom: 10px; }
-        .section { margin-top: 30px; }
-        table { width: 100%; border-collapse: collapse; background: white; }
-        th, td { padding: 8px; border: 1px solid #ddd; text-align: left; }
-        th { background: #333; color: white; }
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #1f2937; }
+        .page { padding: 20px; max-width: 1600px; margin: 0 auto; }
+        .header { background: #fff; border: 1px solid #d7dee6; padding: 18px 20px; margin-bottom: 18px; }
+        h1 { margin: 0; font-size: 28px; line-height: 1.2; }
+        .subhead { margin-top: 6px; color: #64748b; font-size: 13px; }
+        .section { background: #fff; border: 1px solid #d7dee6; margin-top: 18px; padding: 0; overflow-x: auto; }
+        .section h2 { margin: 0; padding: 14px 16px; font-size: 18px; border-bottom: 1px solid #e5e7eb; background: #f8fafc; }
+        table { width: 100%; min-width: 1240px; border-collapse: collapse; background: white; }
+        th, td { padding: 9px 10px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; vertical-align: middle; }
+        th { background: #f9fafb; color: #374151; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; position: sticky; top: 0; z-index: 1; }
+        tr:nth-child(even) td { background: #fcfcfd; }
+        .pulling-assigned td { background: #f3f4f6 !important; color: #4b5563; }
+        .job-id { font-weight: 700; color: #0f172a; }
+        .qty { text-align: right; font-variant-numeric: tabular-nums; }
+        .muted { color: #64748b; }
+        .badge { display: inline-block; padding: 3px 7px; background: #4b5563; color: white; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .status { display: inline-block; padding: 4px 8px; background: #e5e7eb; color: #374151; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .status.IN_PROGRESS { background: #dbeafe; color: #1d4ed8; }
+        .status.PAUSED { background: #fef3c7; color: #92400e; }
+        .status.COMPLETED { background: #dcfce7; color: #166534; }
+        .late { display: inline-block; padding: 4px 8px; background: #e5e7eb; color: #374151; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .late.Critical, .late.Late { background: #fee2e2; color: #991b1b; }
+        .late.In { background: #ffedd5; color: #9a3412; }
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-width: 420px; }
+        td > form:not(.actions) { display: inline-flex; margin-right: 6px; }
+        select, button { min-height: 34px; padding: 6px 8px; font-size: 13px; }
+        select { max-width: 160px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; }
+        button { border: 0; background: #2563eb; color: white; font-weight: 700; cursor: pointer; min-width: 78px; }
+        button:hover { filter: brightness(.95); }
+        .pause-btn { background: #b45309; }
+        .complete-btn { background: #15803d; }
+        .restart-btn { background: #2563eb; }
     </style>
 </head>
 <body>
 
-<h1>Pulling Module {{ module_id }}</h1>
+<div class="page">
+<div class="header">
+    <h1>{% if supervisor_id %}Pulling Board - {{ supervisor_name or supervisor_id }}{% else %}{{ function_name or "Pulling" }} - {{ supervisor_name or ("Module " ~ module_id) }}{% endif %}</h1>
+    <div class="subhead">Supervisor job control for pulling work assigned to this module.</div>
+</div>
 
 <div class="section">
-    <h2>Unassigned</h2>
+    <h2>
+    {% if supervisor_name %}
+    Ready to Start
+    {% else %}
+    Unassigned
+    {% endif %}
+    </h2>
     <table>
-        <tr><th>JobID</th><th>Division</th><th>Task</th><th>Qty</th><th>Action</th></tr>
+        <tr><th>JobID</th><th>Store</th><th>Division</th><th>Task</th><th>Pieces</th><th>Status</th><th>Operator</th><th>Machine</th><th>Late</th><th>Pulling</th><th>Action</th></tr>
         {% for job in unassigned %}
-        <tr>
-            <td>{{ job.JobID }}</td>
+        <tr class="{% if job.PullingAssigned %}pulling-assigned{% endif %}">
+            <td class="job-id">{{ job.JobID }}</td>
+            <td>{{ job.Store or "" }}</td>
             <td>{{ job.Division }}</td>
             <td>{{ job.Task }}</td>
-            <td>{{ job.Quantity }}</td>
+            <td class="qty">{{ job.Quantity }}</td>
+            <td><span class="status {{ job.JobStatus }}">{{ job.JobStatus }}</span></td>
+            <td class="muted">{{ job.Operator or "" }}</td>
+            <td class="muted">{{ job.Machine or "" }}</td>
+            <td>{% if job.LateFlag %}<span class="late {{ job.LateFlag }}">{{ job.LateFlag }}</span>{% endif %}</td>
             <td>
-                <form method="post" action="/pulling/job/{{ job.JobKey }}/start">
+                {% if job.PullingAssigned %}
+                <span class="badge">MODULE {{ job.PullingModuleID }}</span>
+                {% endif %}
+            </td>
+            <td>
+                <form class="actions" method="post" action="/pulling/job/{{ job.JobKey }}/start">
                     <input type="hidden" name="module_id" value="{{ module_id }}">
+                    <input type="hidden" name="supervisor_id" value="{{ supervisor_id }}">
+                    <select name="operator" required>
+                        <option value="">Operator</option>
+                        {% for operator in operators %}
+                        <option value="{{ operator }}">{{ operator }}</option>
+                        {% endfor %}
+                    </select>
+                    <select name="task" required>
+                        <option value="">Task</option>
+                        {% for task in job.Tasks %}
+                        <option value="{{ task }}" {% if task == job.Task %}selected{% endif %}>{{ task }}</option>
+                        {% endfor %}
+                        {% if job.Task and job.Task not in job.Tasks %}
+                        <option value="{{ job.Task }}" selected>{{ job.Task }}</option>
+                        {% endif %}
+                    </select>
+                    <select name="machine" required>
+                        <option value="">Machine</option>
+                        {% for machine in machines %}
+                        <option value="{{ machine }}">{{ machine }}</option>
+                        {% endfor %}
+                    </select>
                     <button type="submit">Start</button>
                 </form>
             </td>
@@ -39,21 +108,35 @@
 <div class="section">
     <h2>In Progress</h2>
     <table>
-        <tr><th>JobID</th><th>Division</th><th>Task</th><th>Qty</th><th>Action</th></tr>
+        <tr><th>JobID</th><th>Store</th><th>Division</th><th>Task</th><th>Pieces</th><th>Status</th><th>Operator</th><th>Machine</th><th>Late</th><th>Start</th><th>Expected Finish</th><th>Pulling</th><th>Action</th></tr>
         {% for job in in_progress %}
-        <tr>
-            <td>{{ job.JobID }}</td>
+        <tr class="{% if job.PullingAssigned %}pulling-assigned{% endif %}">
+            <td class="job-id">{{ job.JobID }}</td>
+            <td>{{ job.Store or "" }}</td>
             <td>{{ job.Division }}</td>
             <td>{{ job.Task }}</td>
-            <td>{{ job.Quantity }}</td>
+            <td class="qty">{{ job.Quantity }}</td>
+            <td><span class="status {{ job.JobStatus }}">{{ job.JobStatus }}</span></td>
+            <td class="muted">{{ job.Operator or "" }}</td>
+            <td class="muted">{{ job.Machine or "" }}</td>
+            <td>{% if job.LateFlag %}<span class="late {{ job.LateFlag }}">{{ job.LateFlag }}</span>{% endif %}</td>
+            <td class="muted">{% if job.StartTime %}{{ job.StartTime if job.StartTime is string else job.StartTime.strftime("%I:%M %p").lstrip("0") }}{% endif %}</td>
+            <td class="muted">{% if job.ExpectedFinishTime %}{{ job.ExpectedFinishTime if job.ExpectedFinishTime is string else job.ExpectedFinishTime.strftime("%I:%M %p").lstrip("0") }}{% endif %}</td>
+            <td>
+                {% if job.PullingAssigned %}
+                <span class="badge">MODULE {{ job.PullingModuleID }}</span>
+                {% endif %}
+            </td>
             <td>
                 <form method="post" action="/pulling/job/{{ job.JobKey }}/pause">
                     <input type="hidden" name="module_id" value="{{ module_id }}">
-                    <button type="submit">Pause</button>
+                    <input type="hidden" name="supervisor_id" value="{{ supervisor_id }}">
+                    <button class="pause-btn" type="submit">Pause</button>
                 </form>
                 <form method="post" action="/pulling/job/{{ job.JobKey }}/complete">
                     <input type="hidden" name="module_id" value="{{ module_id }}">
-                    <button type="submit">Complete</button>
+                    <input type="hidden" name="supervisor_id" value="{{ supervisor_id }}">
+                    <button class="complete-btn" type="submit">Complete</button>
                 </form>
             </td>
         </tr>
@@ -64,21 +147,29 @@
 <div class="section">
     <h2>Paused</h2>
     <table>
-        <tr><th>JobID</th><th>Division</th><th>Task</th><th>Qty</th><th>Action</th></tr>
+        <tr><th>JobID</th><th>Store</th><th>Division</th><th>Task</th><th>Pieces</th><th>Status</th><th>Operator</th><th>Machine</th><th>Late</th><th>Start</th><th>Action</th></tr>
         {% for job in paused %}
         <tr>
-            <td>{{ job.JobID }}</td>
+            <td class="job-id">{{ job.JobID }}</td>
+            <td>{{ job.Store or "" }}</td>
             <td>{{ job.Division }}</td>
             <td>{{ job.Task }}</td>
-            <td>{{ job.Quantity }}</td>
+            <td class="qty">{{ job.Quantity }}</td>
+            <td><span class="status {{ job.JobStatus }}">{{ job.JobStatus }}</span></td>
+            <td class="muted">{{ job.Operator or "" }}</td>
+            <td class="muted">{{ job.Machine or "" }}</td>
+            <td>{% if job.LateFlag %}<span class="late {{ job.LateFlag }}">{{ job.LateFlag }}</span>{% endif %}</td>
+            <td class="muted">{% if job.StartTime %}{{ job.StartTime if job.StartTime is string else job.StartTime.strftime("%I:%M %p").lstrip("0") }}{% endif %}</td>
             <td>
                 <form method="post" action="/pulling/job/{{ job.JobKey }}/restart">
                     <input type="hidden" name="module_id" value="{{ module_id }}">
-                    <button type="submit">Restart</button>
+                    <input type="hidden" name="supervisor_id" value="{{ supervisor_id }}">
+                    <button class="restart-btn" type="submit">Restart</button>
                 </form>
                 <form method="post" action="/pulling/job/{{ job.JobKey }}/complete">
                     <input type="hidden" name="module_id" value="{{ module_id }}">
-                    <button type="submit">Complete</button>
+                    <input type="hidden" name="supervisor_id" value="{{ supervisor_id }}">
+                    <button class="complete-btn" type="submit">Complete</button>
                 </form>
             </td>
         </tr>
@@ -89,17 +180,30 @@
 <div class="section">
     <h2>Completed</h2>
     <table>
-        <tr><th>JobID</th><th>Division</th><th>Task</th><th>Qty</th></tr>
+        <tr><th>JobID</th><th>Store</th><th>Division</th><th>Task</th><th>Pieces</th><th>Status</th><th>Operator</th><th>Machine</th><th>Late</th><th>Start</th><th>Finish</th><th>Pulling</th></tr>
         {% for job in completed %}
-        <tr>
-            <td>{{ job.JobID }}</td>
+        <tr class="{% if job.PullingAssigned %}pulling-assigned{% endif %}">
+            <td class="job-id">{{ job.JobID }}</td>
+            <td>{{ job.Store or "" }}</td>
             <td>{{ job.Division }}</td>
             <td>{{ job.Task }}</td>
-            <td>{{ job.Quantity }}</td>
+            <td class="qty">{{ job.Quantity }}</td>
+            <td><span class="status {{ job.JobStatus }}">{{ job.JobStatus }}</span></td>
+            <td class="muted">{{ job.Operator or "" }}</td>
+            <td class="muted">{{ job.Machine or "" }}</td>
+            <td>{% if job.LateFlag %}<span class="late {{ job.LateFlag }}">{{ job.LateFlag }}</span>{% endif %}</td>
+            <td class="muted">{% if job.StartTime %}{{ job.StartTime if job.StartTime is string else job.StartTime.strftime("%I:%M %p").lstrip("0") }}{% endif %}</td>
+            <td class="muted">{% if job.FinishTime %}{{ job.FinishTime if job.FinishTime is string else job.FinishTime.strftime("%I:%M %p").lstrip("0") }}{% endif %}</td>
+            <td>
+                {% if job.PullingAssigned %}
+                <span class="badge">MODULE {{ job.PullingModuleID }}</span>
+                {% endif %}
+            </td>
         </tr>
         {% endfor %}
     </table>
 </div>
 
+</div>
 </body>
 </html>

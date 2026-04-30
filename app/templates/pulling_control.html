@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pulling Control</title>
+    <meta http-equiv="refresh" content="10">
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f4f4f4; }
+        h1 { margin-bottom: 10px; }
+        .section { margin-top: 30px; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { padding: 8px; border: 1px solid #ddd; text-align: left; }
+        th { background: #333; color: white; }
+    </style>
+</head>
+<body>
+
+<h1>Pulling Control</h1>
+
+{% for module_id, jobs in modules.items() %}
+<div class="section">
+    <h2>Module {{ module_id }}</h2>
+    <table>
+        <tr>
+            <th>JobID</th>
+            <th>Division</th>
+            <th>Store</th>
+            <th>Task</th>
+            <th>Quantity</th>
+            <th>ModuleStatus</th>
+        </tr>
+        {% for job in jobs %}
+        <tr>
+            <td>{{ job.JobID }}</td>
+            <td>{{ job.Division }}</td>
+            <td>{{ job.Store }}</td>
+            <td>{{ job.Task }}</td>
+            <td>{{ job.Quantity }}</td>
+            <td>{{ job.ModuleStatus }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endfor %}
+
+</body>
+</html>

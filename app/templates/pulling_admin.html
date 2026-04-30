@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pulling Admin</title>
+    <style>
+        body { font-family: Arial; margin: 20px; background: #f4f4f4; }
+        h1 { margin-bottom: 10px; }
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            background: white;
+            border: 1px solid #d7dee6;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+        }
+        .top-nav h1 { margin: 0; font-size: 24px; }
+        .top-nav a {
+            display: inline-block;
+            padding: 8px 12px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .section {
+            background: white;
+            border: 1px solid #d7dee6;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+        form { margin-bottom: 14px; }
+        input, button { min-height: 34px; padding: 6px 8px; font-size: 13px; }
+        button {
+            border: 0;
+            background: #2563eb;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { padding: 8px; border: 1px solid #ddd; text-align: left; }
+        th { background: #333; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <h1>Pulling Admin</h1>
+    <a href="/pulling/supervisor/available">Supervisor Assignment</a>
+</div>
+
+<div class="section">
+    <h2>Supervisors</h2>
+    <form method="post" action="/pulling/admin/supervisors">
+        <input name="supervisor_id" placeholder="Supervisor ID" required>
+        <input name="supervisor_name" placeholder="Supervisor Name" required>
+        <button type="submit">Add Supervisor</button>
+    </form>
+    <table>
+        <tr><th>SupervisorID</th><th>SupervisorName</th><th>Active</th></tr>
+        {% for supervisor in supervisors %}
+        <tr>
+            <td>{{ supervisor.SupervisorID }}</td>
+            <td>{{ supervisor.SupervisorName }}</td>
+            <td>{{ "Yes" if supervisor.IsActive else "No" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="section">
+    <h2>Functions</h2>
+    <form method="post" action="/pulling/admin/functions">
+        <input name="function_id" placeholder="Function ID" required>
+        <input name="function_name" placeholder="Function Name" required>
+        <button type="submit">Add Function</button>
+    </form>
+    <table>
+        <tr><th>FunctionID</th><th>FunctionName</th><th>Active</th></tr>
+        {% for function in functions %}
+        <tr>
+            <td>{{ function.FunctionID }}</td>
+            <td>{{ function.FunctionName }}</td>
+            <td>{{ "Yes" if function.IsActive else "No" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+</body>
+</html>

@@ -54,4 +54,4 @@ BEGIN
     WHERE JobKey = @JobKey;
 
 END
-G
+GO

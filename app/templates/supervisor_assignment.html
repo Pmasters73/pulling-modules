@@ -5,37 +5,114 @@
     <style>
         body { font-family: Arial; margin: 20px; background: #f4f4f4; }
         h1 { margin-bottom: 10px; }
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            background: white;
+            border: 1px solid #d7dee6;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+        }
+        .top-nav h1 { margin: 0; font-size: 24px; }
+        .nav-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .nav-actions a,
+        .nav-actions button {
+            display: inline-block;
+            padding: 8px 12px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            border: 0;
+            cursor: pointer;
+        }
+        .nav-actions a.secondary,
+        .nav-actions button.secondary { background: #4b5563; }
+        .supervisor-board-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: white;
+            border: 1px solid #d7dee6;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+        }
+        .supervisor-board-links strong { margin-right: 4px; }
+        .supervisor-board-links a {
+            display: inline-block;
+            padding: 7px 10px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+        }
         table { width: 100%; border-collapse: collapse; background: white; }
         th, td { padding: 8px; border: 1px solid #ddd; text-align: left; }
         th { background: #333; color: white; }
+        .open-selected-board {
+            background: #4b5563;
+            color: white;
+            border: 0;
+            padding: 8px 12px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
         form { display: inline; }
     </style>
 </head>
 <body>
 
-<h1>Pulling Supervisor Assignment</h1>
+<div class="top-nav">
+    <h1>Pulling Supervisor Assignment</h1>
+    <div class="nav-actions">
+        <button class="secondary" type="button" onclick="window.close()">Close Pulling Window</button>
+        <a href="/pulling/control">Pulling Control</a>
+        <a href="/pulling/admin">Admin</a>
+        <a href="/pulling/supervisor/available">Refresh Assignment</a>
+    </div>
+</div>
+
+<div class="supervisor-board-links">
+    <strong>Open Board:</strong>
+    {% for supervisor in supervisors %}
+    <a href="/pulling/supervisor/{{ supervisor.SupervisorID }}/view">{{ supervisor.SupervisorName }}</a>
+    {% endfor %}
+</div>
 
 <form method="post" action="/pulling/supervisor/batch-assign">
     <div>
         <label>
             Supervisor
-            <select name="supervisor">
-                <option>Select Supervisor</option>
-                <option>Supervisor 1</option>
-                <option>Supervisor 2</option>
-                <option>Supervisor 3</option>
+            <select id="supervisorSelect" name="supervisor">
+                <option value="" disabled selected>Select Supervisor</option>
+                {% for supervisor in supervisors %}
+                <option value="{{ supervisor.SupervisorID }}">{{ supervisor.SupervisorName }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button class="open-selected-board" type="button" onclick="openSelectedSupervisorBoard()">Open Selected Supervisor Board</button>
+
+        <label>
+            Function
+            <select name="function_id" required>
+                <option value="" disabled selected>Select Function</option>
+                {% for function in functions %}
+                <option value="{{ function.FunctionID }}">{{ function.FunctionName }}</option>
+                {% endfor %}
             </select>
         </label>
 
-        <label>
-            Module
-            <select name="module_id">
-                <option>Select Module</option>
-                <option>1</option>
-                <option>2</option>
-                <option>3</option>
-            </select>
-        </label>
+        <input type="hidden" name="module_id" value="1">
 
         <button type="submit">Assign Selected</button>
     </div>
@@ -45,6 +122,7 @@
         <th>Select</th>
         <th>JobID</th>
         <th>Division</th>
+        <th>Store</th>
         <th>Task</th>
         <th>Quantity</th>
     </tr>
@@ -55,12 +133,22 @@
         </td>
         <td>{{ job.JobID }}</td>
         <td>{{ job.Division }}</td>
+        <td>{{ job.Store }}</td>
         <td>{{ job.Task }}</td>
         <td>{{ job.Quantity }}</td>
     </tr>
     {% endfor %}
 </table>
 </form>
+
+<script>
+function openSelectedSupervisorBoard() {
+    const supervisorSelect = document.getElementById("supervisorSelect");
+    const supervisorId = supervisorSelect ? supervisorSelect.value : "";
+    if (!supervisorId) return;
+    window.open(`/pulling/supervisor/${encodeURIComponent(supervisorId)}/view`, "_blank", "noopener,noreferrer");
+}
+</script>
 
 </body>
 </html>
